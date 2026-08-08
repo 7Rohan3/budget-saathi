@@ -1,12 +1,10 @@
-import {
-  PieChart,
-  Pie,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import SummaryCards from "../components/SummaryCards";
+import BudgetCard from "../components/BudgetCards";
+import ExpenseForm from "../components/ExpenseForm";
+import CategoryChart from "../components/CategoryChart";
+import ExpenseList from "../components/ExpenseList";
 
 function Dashboard() {
   const [expenses, setExpenses] = useState([]);
@@ -165,239 +163,70 @@ const updateBudget = async (e) => {
   };
 
   return (
-    <div style={{ padding: "30px" }}>
-      <h1>Budget Saathi</h1>
-      
-      <h2>Spending by Category</h2>
-
-{Object.keys(categoryTotals).length === 0 ? (
-  <p>No category data yet.</p>
-) : (
-  <div style={{ marginBottom: "30px" }}>
-    {Object.entries(categoryTotals).map(
-      ([category, total]) => (
-        <div
-          key={category}
-          style={{
-            border: "1px solid #ccc",
-            padding: "15px",
-            marginBottom: "10px",
-            borderRadius: "8px",
-          }}
-        >
-          <strong>{category}</strong>
-          <p>₹{total.toFixed(2)}</p>
-        </div>
-      )
-    )}
-  </div>
-)}{categoryChartData.length > 0 && (
-  <div style={{ width: "100%", height: 350 }}>
-    <ResponsiveContainer  width="100%" height="100%">
-      <PieChart>
-        <Pie
-          data={categoryChartData}
-          dataKey="value"
-          nameKey="name"
-          cx="50%"
-          cy="50%"
-          outerRadius={120}
-          label={({ name }) => name}
-        />
-
-        <Tooltip />
-        <Legend />
-      </PieChart>
-    </ResponsiveContainer>
-  </div>
-)}
-      <div
-      
+  <div
   style={{
-    display: "flex",
+    maxWidth: "1200px",
+    margin: "0 auto",
+    padding: "30px 20px",
+  }}
+>
+    <h1
+  style={{
+    fontSize: "36px",
+    marginBottom: "30px",
+  }}
+>
+  Budget Saathi
+</h1>
+
+    <SummaryCards
+      totalSpent={totalSpent}
+      transactionCount={transactionCount}
+      averageExpense={averageExpense}
+    />
+
+    <div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))",
     gap: "20px",
     marginBottom: "30px",
   }}
-  
 >
-  <div
-    style={{
-      border: "1px solid #ccc",
-      padding: "20px",
-      borderRadius: "10px",
-      minWidth: "180px",
-    }}
-  >
-    <h3>Total Spent</h3>
-    <p>₹{totalSpent.toFixed(2)}</p>
-  </div>
-
-  <div
-    style={{
-      border: "1px solid #ccc",
-      padding: "20px",
-      borderRadius: "10px",
-      minWidth: "180px",
-    }}
-  >
-    <h3>Transactions</h3>
-    <p>{transactionCount}</p>
-  </div>
-
-  <div
-    style={{
-      border: "1px solid #ccc",
-      padding: "20px",
-      borderRadius: "10px",
-      minWidth: "180px",
-    }}
-  >
-    <h3>Average Expense</h3>
-    <p>₹{averageExpense.toFixed(2)}</p>
-  </div>
-</div>
-<h2>Monthly Budget</h2>
-
-<form onSubmit={updateBudget}>
-  <input
-    type="number"
-    value={budgetInput}
-    onChange={(e) => setBudgetInput(e.target.value)}
-    placeholder="Enter monthly budget"
+  <CategoryChart
+    categoryChartData={categoryChartData}
   />
 
-  <button type="submit" style={{ marginLeft: "10px" }}>
-    Set Budget
-  </button>
-</form>
+  <BudgetCard
+    budget={budget}
+    budgetInput={budgetInput}
+    setBudgetInput={setBudgetInput}
+    updateBudget={updateBudget}
+    totalSpent={totalSpent}
+    remainingBudget={remainingBudget}
+    budgetPercentage={budgetPercentage}
+  />
+</div>
 
-{budget !== null && (
-  <div
-    style={{
-      border: "1px solid #ccc",
-      padding: "20px",
-      marginTop: "20px",
-      marginBottom: "30px",
-      borderRadius: "8px",
-    }}
-  >
-    <h3>Budget: ₹{budget.toFixed(2)}</h3>
+    <ExpenseForm
+      editingId={editingId}
+      amount={amount}
+      setAmount={setAmount}
+      category={category}
+      setCategory={setCategory}
+      description={description}
+      setDescription={setDescription}
+      addExpense={addExpense}
+      cancelEdit={cancelEdit}
+    />
 
-    <p>Spent: ₹{totalSpent.toFixed(2)}</p>
-
-    <p>Remaining: ₹{remainingBudget.toFixed(2)}</p>
-
-    <p>Used: {budgetPercentage.toFixed(1)}%</p>
-  </div>
-)}
-      {/* Add / Edit Expense Form */}
-      <h2>
-        {editingId !== null ? "Edit Expense" : "Add Expense"}
-      </h2>
-
-      <form onSubmit={addExpense}>
-        <div>
-          <label>Amount</label>
-          <br />
-
-          <input
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="Enter amount"
-          />
-        </div>
-
-        <br />
-
-        <div>
-          <label>Category</label>
-          <br />
-
-          <input
-            type="text"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            placeholder="Food, Travel, Shopping..."
-          />
-        </div>
-
-        <br />
-
-        <div>
-          <label>Description</label>
-          <br />
-
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="What did you spend on?"
-          />
-        </div>
-
-        <br />
-
-        <button type="submit">
-          {editingId !== null
-            ? "Update Expense"
-            : "Add Expense"}
-        </button>
-
-        {editingId !== null && (
-          <button
-            type="button"
-            onClick={cancelEdit}
-            style={{ marginLeft: "10px" }}
-          >
-            Cancel
-          </button>
-        )}
-      </form>
-
-      <hr />
-
-      {/* Expense List */}
-      <h2>Recent Expenses</h2>
-
-      {expenses.length === 0 ? (
-        <p>No expenses yet.</p>
-      ) : (
-        expenses.map((expense) => (
-          <div
-            key={expense.id}
-            style={{
-              border: "1px solid #ccc",
-              padding: "10px",
-              marginBottom: "10px",
-              borderRadius: "8px",
-            }}
-          >
-            <h3>{expense.category}</h3>
-
-            <p>₹{expense.amount}</p>
-
-            <p>{expense.description}</p>
-
-            <div>
-              <button
-                onClick={() => startEdit(expense)}
-              >
-                Edit
-              </button>
-
-              <button
-                onClick={() => deleteExpense(expense.id)}
-                style={{ marginLeft: "10px" }}
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        ))
-      )}
-    </div>
-  );
+    <ExpenseList
+  expenses={expenses}
+  startEdit={startEdit}
+  deleteExpense={deleteExpense}
+/>
+</div>
+);
 }
 
 export default Dashboard;
