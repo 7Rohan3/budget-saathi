@@ -20,3 +20,13 @@ class ExpenseResponse(ExpenseBase):
 
     class Config:
         from_attributes = True
+class BudgetCreate(BaseModel):
+    amount: float
+
+
+class BudgetResponse(BaseModel):
+    id: int
+    amount: float
+
+    class Config:
+        from_attributes = True

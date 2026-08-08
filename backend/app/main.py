@@ -3,8 +3,14 @@ from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_db
-from .models import Expense
-from .schemas import ExpenseCreate, ExpenseUpdate, ExpenseResponse
+from .models import Expense,Budget
+from .schemas import (
+    ExpenseCreate,
+    ExpenseUpdate,
+    ExpenseResponse,
+    BudgetCreate,
+    BudgetResponse
+)
 
 
 app = FastAPI(
@@ -77,6 +83,60 @@ def update_expense(
     db.refresh(expense)
 
     return expense
+
+@app.post("/budget", response_model=BudgetResponse)
+def create_budget(budget: BudgetCreate, db: Session = Depends(get_db)):
+    existing_budget = db.query(Budget).first()
+
+    if existing_budget:
+        existing_budget.amount = budget.amount
+        db.commit()
+        db.refresh(existing_budget)
+        return existing_budget
+
+    new_budget = Budget(
+        amount=budget.amount
+    )
+
+    db.add(new_budget)
+    db.commit()
+    db.refresh(new_budget)
+
+    return new_budget
+
+
+@app.get("/budget", response_model=BudgetResponse)
+def get_budget(db: Session = Depends(get_db)):
+    budget = db.query(Budget).first()
+
+    if budget is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Budget not set"
+        )
+
+    return budget
+
+
+@app.put("/budget", response_model=BudgetResponse)
+def update_budget(
+    budget_data: BudgetCreate,
+    db: Session = Depends(get_db)
+):
+    budget = db.query(Budget).first()
+
+    if budget is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Budget not set"
+        )
+
+    budget.amount = budget_data.amount
+
+    db.commit()
+    db.refresh(budget)
+
+    return budget
 
 @app.delete("/expenses/{expense_id}")
 def delete_expense(expense_id: int, db: Session = Depends(get_db)):
