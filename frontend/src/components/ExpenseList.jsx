@@ -106,6 +106,17 @@ function ExpenseList({ expenses, startEdit, deleteExpense }) {
                 >
                   {expense.description || "No description"}
                 </p>
+                {expense.created_at && (
+  <p
+    style={{
+      margin: "4px 0 0",
+      color: "#9ca3af",
+      fontSize: "12px",
+    }}
+  >
+    {new Date(expense.created_at).toLocaleDateString()}
+  </p>
+)}
               </div>
 
               <div
